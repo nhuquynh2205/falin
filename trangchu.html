@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaRead — Đọc truyện cao cấp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#09090B;
+  --bg-1:#111827;
+  --bg-2:#1E293B;
+  --accent-purple:#7C3AED;
+  --accent-blue:#3B82F6;
+  --accent-cyan:#06B6D4;
+  --glass:rgba(255,255,255,0.05);
+  --glass-border:rgba(255,255,255,0.08);
+  --text-hi:#F4F4F5;
+  --text-mid:#A1A1AA;
+  --text-low:#71717A;
+  --radius-lg:24px;
+  --radius-md:16px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-0);
+  color:var(--text-hi);
+  font-family:'Inter',sans-serif;
+  overflow-x:hidden;
+}
+::selection{background:var(--accent-purple);color:#fff;}
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--bg-0);}
+::-webkit-scrollbar-thumb{background:var(--bg-2);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-purple);}
+
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+img{display:block;max-width:100%;}
+
+/* ---------- Ambient aurora background (signature element) ---------- */
+.aurora{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.aurora span{
+  position:absolute;border-radius:50%;filter:blur(120px);opacity:.35;
+  animation:drift 24s var(--ease) infinite alternate;
+}
+.aurora span:nth-child(1){width:600px;height:600px;background:var(--accent-purple);top:-200px;left:-100px;}
+.aurora span:nth-child(2){width:500px;height:500px;background:var(--accent-blue);top:10%;right:-150px;animation-delay:-8s;}
+.aurora span:nth-child(3){width:550px;height:550px;background:var(--accent-cyan);bottom:-250px;left:30%;animation-delay:-16s;}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(80px,60px) scale(1.15);}
+}
+@media (prefers-reduced-motion:reduce){
+  .aurora span{animation:none;}
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
+}
+
+.wrap{position:relative;z-index:1;}
+
+/* ---------- Navbar ---------- */
+.navbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;gap:24px;
+  padding:14px 40px;
+  background:rgba(9,9,11,0.55);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1px solid var(--glass-border);
+}
+.logo{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Poppins',sans-serif;font-weight:800;font-size:20px;letter-spacing:.3px;
+  flex-shrink:0;
+}
+.logo .dot{
+  width:10px;height:10px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent-purple),var(--accent-cyan));
+  box-shadow:0 0 14px var(--accent-purple);
+}
+.nav-links{display:flex;gap:4px;flex-wrap:nowrap;}
+.nav-links a{
+  padding:9px 14px;border-radius:10px;font-size:14px;font-weight:500;color:var(--text-mid);
+  transition:all .25s var(--ease);white-space:nowrap;
+}
+.nav-links a:hover{color:var(--text-hi);background:var(--glass);}
+.nav-links a.active{color:var(--text-hi);background:var(--glass);}
+
+.search-box{
+  flex:1;max-width:360px;position:relative;
+  display:flex;align-items:center;
+  background:var(--glass);border:1px solid var(--glass-border);
+  border-radius:12px;padding:0 14px;height:40px;
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+.search-box:focus-within{border-color:var(--accent-purple);box-shadow:0 0 0 3px rgba(124,58,237,.18);}
+.search-box svg{flex-shrink:0;color:var(--text-low);}
+.search-box input{
+  flex:1;background:none;border:none;outline:none;color:var(--text-hi);
+  font-size:13.5px;padding:0 10px;font-family:inherit;
+}
+.search-box input::placeholder{color:var(--text-low);}
+.search-tag{
+  font-size:10.5px;font-weight:600;color:var(--accent-cyan);
+  border:1px solid rgba(6,182,212,.35);padding:2px 6px;border-radius:6px;flex-shrink:0;
+}
+
+.nav-icons{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.icon-btn{
+  position:relative;width:38px;height:38px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;color:var(--text-mid);
+  transition:all .2s var(--ease);
+}
+.icon-btn:hover{background:var(--glass);color:var(--text-hi);}
+.icon-btn .badge{
+  position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;
+  background:var(--accent-cyan);box-shadow:0 0 0 2px var(--bg-0);
+}
+.auth-btns{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.btn-ghost{
+  padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--text-hi);
+  border:1px solid var(--glass-border);transition:all .2s var(--ease);
+}
+.btn-ghost:hover{background:var(--glass);border-color:rgba(255,255,255,.18);}
+.btn-primary{
+  padding:9px 18px;border-radius:10px;font-size:13.5px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue));
+  box-shadow:0 4px 20px rgba(124,58,237,.35);
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,58,237,.5);}
+.avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent-cyan),var(--accent-blue));
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+  border:2px solid var(--glass-border);cursor:pointer;
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;height:88vh;min-height:560px;
+  display:flex;align-items:flex-end;overflow:hidden;
+  border-radius:0 0 var(--radius-lg) var(--radius-lg);
+}
+.hero-slide{
+  position:absolute;inset:0;opacity:0;transition:opacity 1s var(--ease);
+  display:flex;align-items:flex-end;
+}
+.hero-slide.active{opacity:1;}
+.hero-bg{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+}
+.hero-bg::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(0deg,var(--bg-0) 4%,rgba(9,9,11,.55) 40%,rgba(9,9,11,.15) 70%),
+             linear-gradient(90deg,rgba(9,9,11,.85) 0%,rgba(9,9,11,.2) 55%);
+}
+.hero-content{
+  position:relative;z-index:2;padding:0 40px 64px;max-width:640px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;
+  background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.4);color:#c4b5fd;
+  margin-bottom:16px;letter-spacing:.4px;
+}
+.hero-title{
+  font-family:'Poppins',sans-serif;font-weight:800;font-size:52px;line-height:1.08;
+  margin-bottom:14px;letter-spacing:-.5px;
+}
+.hero-meta{display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.hero-meta span{
+  font-size:13px;color:var(--text-mid);display:flex;align-items:center;gap:5px;font-weight:500;
+}
+.hero-desc{
+  color:var(--text-mid);font-size:15px;line-height:1.65;margin-bottom:26px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.hero-actions{display:flex;gap:12px;}
+.btn-hero-primary{
+  padding:14px 26px;border-radius:14px;font-weight:700;font-size:14.5px;color:#fff;
+  background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue));
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 30px rgba(124,58,237,.4);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease);
+}
+.btn-hero-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 40px rgba(124,58,237,.55);}
+.btn-hero-ghost{
+  padding:14px 24px;border-radius:14px;font-weight:600;font-size:14.5px;color:var(--text-hi);
+  background:rgba(255,255,255,.06);backdrop-filter:blur(12px);border:1px solid var(--glass-border);
+  display:flex;align-items:center;gap:8px;
+  transition:all .25s var(--ease);
+}
+.btn-hero-ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-3px);}
+
+.hero-dots{
+  position:absolute;bottom:64px;right:40px;z-index:3;display:flex;gap:8px;
+}
+.hero-dots button{
+  width:32px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);
+  transition:all .3s var(--ease);
+}
+.hero-dots button.active{background:linear-gradient(90deg,var(--accent-purple),var(--accent-cyan));width:44px;}
+
+/* ---------- Section shell ---------- */
+.section{padding:64px 40px 8px;max-width:1600px;margin:0 auto;}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;
+}
+.section-title-wrap{display:flex;align-items:center;gap:12px;}
+.section-icon{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(6,182,212,.15));
+  border:1px solid var(--glass-border);
+  display:flex;align-items:center;justify-content:center;color:var(--accent-cyan);
+}
+.section-title{font-family:'Poppins',sans-serif;font-size:22px;font-weight:700;}
+.section-sub{font-size:13px;color:var(--text-low);margin-top:2px;}
+.see-all{
+  font-size:13px;font-weight:600;color:var(--text-mid);display:flex;align-items:center;gap:5px;
+  padding:8px 14px;border-radius:10px;transition:all .2s var(--ease);
+}
+.see-all:hover{color:var(--text-hi);background:var(--glass);}
+
+/* ---------- Cards grid ---------- */
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px;
+}
+.card{
+  position:relative;border-radius:var(--radius-md);overflow:hidden;
+  background:var(--glass);border:1px solid var(--glass-border);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease);
+  cursor:pointer;
+}
+.card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 20px 45px rgba(0,0,0,.5),0 0 0 1px rgba(124,58,237,.3);
+  border-color:rgba(124,58,237,.4);
+}
+.card-cover{
+  position:relative;aspect-ratio:3/4.2;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.card-cover .cover-title{
+  font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;text-align:center;
+  padding:16px;color:rgba(255,255,255,.92);line-height:1.3;z-index:2;position:relative;
+  text-shadow:0 2px 10px rgba(0,0,0,.4);
+}
+.card-cover::before{
+  content:'';position:absolute;inset:0;opacity:.9;
+}
+.card-cover .grain{
+  position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.18),transparent 60%);
+}
+.skeleton-shimmer{
+  position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);
+  background-size:200% 100%;animation:shimmer 2.2s infinite;
+}
+@keyframes shimmer{0%{background-position:150% 0;}100%{background-position:-50% 0;}}
+.card.loaded .skeleton-shimmer{display:none;}
+
+.badge-row{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:3;}
+.badge{
+  font-size:10px;font-weight:800;padding:4px 8px;border-radius:7px;letter-spacing:.4px;
+  backdrop-filter:blur(6px);
+}
+.badge-hot{background:rgba(239,68,68,.85);color:#fff;display:flex;align-items:center;gap:3px;}
+.badge-new{background:rgba(6,182,212,.85);color:#04202a;}
+.badge-status{background:rgba(0,0,0,.5);color:#e4e4e7;border:1px solid rgba(255,255,255,.15);}
+.card-rating{
+  position:absolute;bottom:10px;right:10px;z-index:3;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);
+  padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;
+  display:flex;align-items:center;gap:4px;color:#fbbf24;
+}
+.card-body{padding:12px 14px 14px;}
+.card-name{font-weight:700;font-size:14px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-author{font-size:12px;color:var(--text-low);margin-bottom:8px;}
+.card-genres{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.card-genres span{
+  font-size:10px;color:var(--text-mid);background:rgba(255,255,255,.05);
+  padding:2.5px 7px;border-radius:6px;border:1px solid var(--glass-border);
+}
+.card-stats{display:flex;justify-content:space-between;font-size:11px;color:var(--text-low);}
+.card-stats span{display:flex;align-items:center;gap:4px;}
+.card-footer{
+  display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+  padding-top:10px;border-top:1px solid var(--glass-border);font-size:11px;color:var(--text-low);
+}
+.card-footer .chap{color:var(--accent-cyan);font-weight:600;}
+
+/* ---------- Tabs (rankings) ---------- */
+.tabs{display:flex;gap:6px;background:var(--glass);border:1px solid var(--glass-border);padding:4px;border-radius:12px;width:fit-content;}
+.tab{padding:8px 18px;border-radius:9px;font-size:13px;font-weight:600;color:var(--text-mid);transition:all .25s var(--ease);}
+.tab.active{background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue));color:#fff;}
+
+.rank-list{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+.rank-item{
+  display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:var(--radius-md);
+  background:var(--glass);border:1px solid var(--glass-border);
+  transition:all .25s var(--ease);
+}
+.rank-item:hover{border-color:rgba(124,58,237,.35);transform:translateX(4px);}
+.rank-num{
+  width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-family:'Poppins',sans-serif;font-weight:800;font-size:15px;flex-shrink:0;
+  background:var(--bg-2);color:var(--text-mid);
+}
+.rank-item:nth-child(1) .rank-num{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1a1a1a;}
+.rank-item:nth-child(2) .rank-num{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#1a1a1a;}
+.rank-item:nth-child(3) .rank-num{background:linear-gradient(135deg,#d97757,#b45309);color:#1a1a1a;}
+.rank-cover{
+  width:44px;height:58px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-align:center;padding:4px;
+}
+.rank-info{flex:1;min-width:0;}
+.rank-info .name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rank-info .sub{font-size:12px;color:var(--text-low);margin-top:2px;}
+.rank-trend{font-size:12px;font-weight:700;display:flex;align-items:center;gap:3px;flex-shrink:0;}
+.rank-trend.up{color:#34d399;}
+.rank-trend.down{color:#f87171;}
+
+/* ---------- Genres ---------- */
+.genre-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;
+}
+.genre-card{
+  padding:20px 16px;border-radius:var(--radius-md);
+  background:var(--glass);border:1px solid var(--glass-border);
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  transition:all .3s var(--ease);position:relative;overflow:hidden;
+}
+.genre-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s var(--ease);
+  background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(6,182,212,.15));
+}
+.genre-card:hover::before{opacity:1;}
+.genre-card:hover{transform:translateY(-5px);border-color:rgba(124,58,237,.4);}
+.genre-icon{
+  width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);color:var(--accent-cyan);position:relative;z-index:1;
+}
+.genre-card span.label{font-size:13px;font-weight:600;position:relative;z-index:1;}
+
+/* ---------- AI section ---------- */
+.ai-banner{
+  border-radius:var(--radius-lg);padding:32px 36px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(6,182,212,.08));
+  border:1px solid rgba(124,58,237,.25);margin-bottom:24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.ai-banner-text h3{font-family:'Poppins',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px;}
+.ai-banner-text p{font-size:13.5px;color:var(--text-mid);max-width:480px;}
+.ai-glow{position:absolute;top:-60%;right:-10%;width:300px;height:300px;background:var(--accent-purple);filter:blur(100px);opacity:.4;}
+
+/* ---------- Footer ---------- */
+footer{
+  margin-top:80px;padding:56px 40px 28px;
+  border-top:1px solid var(--glass-border);
+  background:linear-gradient(180deg,transparent,rgba(124,58,237,.04));
+}
+.footer-grid{
+  max-width:1600px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:32px;margin-bottom:40px;
+}
+.footer-col h4{font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text-hi);}
+.footer-col a{display:block;font-size:13px;color:var(--text-low);margin-bottom:10px;transition:color .2s;}
+.footer-col a:hover{color:var(--accent-cyan);}
+.footer-bottom{
+  max-width:1600px;margin:0 auto;padding-top:24px;border-top:1px solid var(--glass-border);
+  display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-low);flex-wrap:wrap;gap:12px;
+}
+
+/* ---------- Reveal on scroll ---------- */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){
+  .nav-links{display:none;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:820px){
+  .navbar{padding:12px 18px;gap:12px;}
+  .search-box{display:none;}
+  .hero-title{font-size:34px;}
+  .hero-content{padding:0 20px 40px;}
+  .section{padding:44px 18px 4px;}
+  .hero-dots{right:20px;bottom:40px;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .auth-btns .btn-ghost{display:none;}
+}
+@media (max-width:480px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;}
+  .hero-title{font-size:27px;}
+  .hero-actions{flex-direction:column;}
+  .footer-grid{grid-template-columns:1fr;}
+  .logo span.text{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<div class="wrap">
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo"><span class="dot"></span><span class="text">NovaRead</span></div>
+  <div class="nav-links">
+    <a href="#" class="active">Trang chủ</a>
+    <a href="#genres">Thể loại</a>
+    <a href="#ranking">Bảng xếp hạng</a>
+    <a href="#">Diễn đàn</a>
+    <a href="#">Tin tức</a>
+    <a href="#">Sự kiện</a>
+    <a href="#">Tác giả</a>
+    <a href="#">Hướng dẫn</a>
+  </div>
+  <div class="search-box">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="text" placeholder="Tìm truyện, tác giả, tag, nhân vật...">
+    <span class="search-tag">AI</span>
+  </div>
+  <div class="nav-icons">
+    <button class="icon-btn" title="Thông báo">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="badge"></span>
+    </button>
+    <button class="icon-btn" title="Tin nhắn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+  </div>
+  <div class="auth-btns">
+    <a href="#" class="btn-ghost">Đăng nhập</a>
+    <a href="#" class="btn-primary">Đăng ký</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-slide active" data-i="0">
+    <div class="hero-bg" style="background:radial-gradient(ellipse at 30% 20%,#3b0764,#09090B 70%)"></div>
+    <div class="hero-content">
+      <span class="hero-badge">🔥 ĐANG HOT · Tiên Hiệp</span>
+      <h1 class="hero-title">Tuyệt Thế Đan Tôn</h1>
+      <div class="hero-meta">
+        <span>⭐ 9.6/10</span><span>👁 12.4M lượt xem</span><span>📖 1,204 chương</span><span>🟢 Đang tiến hành</span>
+      </div>
+      <p class="hero-desc">Lâm Phong xuyên không đến đại lục tu tiên, mang theo hệ thống luyện đan thần bí, từng bước leo lên đỉnh cao, khuynh đảo thiên hạ giữa vô số cường giả.</p>
+      <div class="hero-actions">
+        <button class="btn-hero-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Đọc ngay</button>
+        <button class="btn-hero-ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Thêm vào tủ sách</button>
+      </div>
+    </div>
+  </div>
+  <div class="hero-slide" data-i="1">
+    <div class="hero-bg" style="background:radial-gradient(ellipse at 70% 30%,#1e3a8a,#09090B 70%)"></div>
+    <div class="hero-content">
+      <span class="hero-badge">✨ MỚI CẬP NHẬT · Khoa Học Viễn Tưởng</span>
+      <h1 class="hero-title">Kỷ Nguyên Sao Băng</h1>
+      <div class="hero-meta"><span>⭐ 9.2/10</span><span>👁 8.1M lượt xem</span><span>📖 856 chương</span><span>🟢 Đang tiến hành</span></div>
+      <p class="hero-desc">Trái đất bước vào kỷ nguyên khai phá vũ trụ, một kỹ sư trẻ vô tình có được công nghệ thất truyền, thay đổi vận mệnh nhân loại.</p>
+      <div class="hero-actions">
+        <button class="btn-hero-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Đọc ngay</button>
+        <button class="btn-hero-ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Thêm vào tủ sách</button>
+      </div>
+    </div>
+  </div>
+  <div class="hero-slide" data-i="2">
+    <div class="hero-bg" style="background:radial-gradient(ellipse at 40% 60%,#0e4a5c,#09090B 70%)"></div>
+    <div class="hero-content">
+      <span class="hero-badge">🏆 #1 BXH TUẦN · Đô Thị</span>
+      <h1 class="hero-title">Y Đạo Thần Tôn</h1>
+      <div class="hero-meta"><span>⭐ 9.8/10</span><span>👁 20.7M lượt xem</span><span>📖 2,301 chương</span><span>🔴 Hoàn thành</span></div>
+      <p class="hero-desc">Thần y trở về đô thị, mang y thuật thất truyền cứu người trị bệnh, đồng thời vén màn bí mật của gia tộc năm xưa.</p>
+      <div class="hero-actions">
+        <button class="btn-hero-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Đọc ngay</button>
+        <button class="btn-hero-ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Thêm vào tủ sách</button>
+      </div>
+    </div>
+  </div>
+  <div class="hero-dots">
+    <button class="active" data-i="0"></button><button data-i="1"></button><button data-i="2"></button>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="section reveal" id="featured">
+  <div class="section-head">
+    <div class="section-title-wrap">
+      <div class="section-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+      <div><div class="section-title">Truyện nổi bật</div><div class="section-sub">Được biên tập viên tuyển chọn</div></div>
+    </div>
+    <a href="#" class="see-all">Xem tất cả <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+  </div>
+  <div class="grid" id="grid-featured"></div>
+</section>
+
+<!-- NEW -->
+<section class="section reveal">
+  <div class="section-head">
+    <div class="section-title-wrap">
+      <div class="section-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div><div class="section-title">Mới cập nhật</div><div class="section-sub">Chương mới đăng trong 24 giờ qua</div></div>
+    </div>
+    <a href="#" class="see-all">Xem tất cả <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+  </div>
+  <div class="grid" id="grid-new"></div>
+</section>
+
+<!-- HOT -->
+<section class="section reveal">
+  <div class="section-head">
+    <div class="section-title-wrap">
+      <div class="section-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+      <div><div class="section-title">Truyện đang hot</div><div class="section-sub">Tăng trưởng nhanh nhất tuần này</div></div>
+    </div>
+    <a href="#" class="see-all">Xem tất cả <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+  </div>
+  <div class="grid" id="grid-hot"></div>
+</section>
+
+<!-- AI RECOMMEND -->
+<section class="section reveal">
+  <div class="ai-banner">
+    <div class="ai-glow"></div>
+    <div class="ai-banner-text">
+      <h3>✦ Đề xuất dành riêng cho bạn</h3>
+      <p>AI phân tích lịch sử đọc của bạn để gợi ý những bộ truyện phù hợp nhất — càng đọc nhiều, gợi ý càng chính xác.</p>
+    </div>
+    <button class="btn-hero-primary" style="position:relative;z-index:1;">Khám phá ngay</button>
+  </div>
+  <div class="grid" id="grid-ai"></div>
+</section>
+
+<!-- RANKING -->
+<section class="section reveal" id="ranking">
+  <div class="section-head">
+    <div class="section-title-wrap">
+      <div class="section-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3a2 2 0 0 1-2 4M7 6H4a2 2 0 0 0 2 4"/></svg></div>
+      <div><div class="section-title">Bảng xếp hạng</div><div class="section-sub">Top truyện theo lượt đọc</div></div>
+    </div>
+  </div>
+  <div class="tabs" id="rank-tabs">
+    <div class="tab active" data-t="day">Ngày</div>
+    <div class="tab" data-t="week">Tuần</div>
+    <div class="tab" data-t="month">Tháng</div>
+    <div class="tab" data-t="year">Năm</div>
+  </div>
+  <div class="rank-list" id="rank-list"></div>
+</section>
+
+<!-- GENRES -->
+<section class="section reveal" id="genres">
+  <div class="section-head">
+    <div class="section-title-wrap">
+      <div class="section-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+      <div><div class="section-title">Thể loại</div><div class="section-sub">Khám phá theo sở thích của bạn</div></div>
+    </div>
+  </div>
+  <div class="genre-grid" id="genre-grid"></div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="logo" style="margin-bottom:12px;"><span class="dot"></span><span class="text">NovaRead</span></div>
+      <p style="font-size:13px;color:var(--text-low);line-height:1.7;max-width:280px;">Nền tảng đọc truyện thế hệ mới — nơi hàng triệu độc giả và tác giả gặp gỡ mỗi ngày.</p>
+    </div>
+    <div class="footer-col"><h4>Khám phá</h4><a href="#">Truyện mới</a><a href="#">Đang hot</a><a href="#">Bảng xếp hạng</a><a href="#">Thể loại</a></div>
+    <div class="footer-col"><h4>Tác giả</h4><a href="#">Đăng truyện</a><a href="#">Trung tâm sáng tác</a><a href="#">Chính sách nhuận bút</a><a href="#">Cộng đồng tác giả</a></div>
+    <div class="footer-col"><h4>Hỗ trợ</h4><a href="#">Trung tâm trợ giúp</a><a href="#">Báo lỗi</a><a href="#">Liên hệ</a><a href="#">Điều khoản</a></div>
+    <div class="footer-col"><h4>Kết nối</h4><a href="#">Discord</a><a href="#">Facebook</a><a href="#">TikTok</a><a href="#">X (Twitter)</a></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 NovaRead. Mọi quyền được bảo lưu.</span>
+    <span>Được xây dựng cho hàng triệu người kể chuyện.</span>
+  </div>
+</footer>
+
+</div>
+
+<script>
+// ---------- Sample data ----------
+const covers = [
+  'linear-gradient(135deg,#7C3AED,#3B82F6)','linear-gradient(135deg,#06B6D4,#3B82F6)',
+  'linear-gradient(135deg,#7C3AED,#06B6D4)','linear-gradient(135deg,#1E293B,#7C3AED)',
+  'linear-gradient(135deg,#3B82F6,#111827)','linear-gradient(135deg,#06B6D4,#1E293B)',
+  'linear-gradient(135deg,#7C3AED,#1E293B)','linear-gradient(135deg,#111827,#3B82F6)'
+];
+const titles = ['Tuyệt Thế Đan Tôn','Kỷ Nguyên Sao Băng','Y Đạo Thần Tôn','Vạn Cổ Chí Tôn','Ma Đạo Tổ Sư Ký','Thiên Địa Kiếm Tông','Đô Thị Tu Tiên Truyện','Hắc Ám Chi Vương','Song Sinh Ma Nữ','Cửu Thiên Huyền Thánh','Hệ Thống Vô Song','Trọng Sinh Chi Đế Vương'];
+const authors = ['Vân Thiên Ảnh','Bắc Minh','Cửu Dạ','Tàng Long','Mộ Dung','Lãnh Nguyệt','Thiên Sách','Vô Danh Khách'];
+const genres = ['Tiên Hiệp','Huyền Huyễn','Hệ Thống','Đô Thị','Kiếm Hiệp','Xuyên Không'];
+const status = ['Đang tiến hành','Hoàn thành'];
+
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function fmt(n){return n>=10000?(n/1000).toFixed(1)+'k':n;}
+
+function cardHTML(i,extraBadge){
+  const t = titles[i%titles.length];
+  const rating=(8+Math.random()*2).toFixed(1);
+  const views=Math.floor(Math.random()*900+50)*1000;
+  const likes=Math.floor(Math.random()*80+5)*1000;
+  const st=rand(status);
+  const g1=rand(genres),g2=rand(genres);
+  return `<div class="card">
+    <div class="card-cover" style="background:${covers[i%covers.length]}">
+      <div class="grain"></div>
+      <div class="skeleton-shimmer"></div>
+      <div class="cover-title">${t}</div>
+      <div class="badge-row">
+        ${extraBadge==='hot'?'<span class="badge badge-hot">🔥 HOT</span>':extraBadge==='new'?'<span class="badge badge-new">MỚI</span>':'<span></span>'}
+        <span class="badge badge-status">${st==='Hoàn thành'?'FULL':'ONGOING'}</span>
+      </div>
+      <div class="card-rating">★ ${rating}</div>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${t}</div>
+      <div class="card-author">Tác giả: ${rand(authors)}</div>
+      <div class="card-genres"><span>${g1}</span><span>${g2}</span></div>
+      <div class="card-stats">
+        <span>👁 ${fmt(views)}</span>
+        <span>❤ ${fmt(likes)}</span>
+      </div>
+      <div class="card-footer">
+        <span class="chap">Chương ${Math.floor(Math.random()*900+100)}</span>
+        <span>${Math.floor(Math.random()*23+1)}h trước</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function fillGrid(id,count,badge){
+  const el=document.getElementById(id);
+  let html='';
+  for(let i=0;i<count;i++) html+=cardHTML(i+Math.floor(Math.random()*20),badge);
+  el.innerHTML=html;
+  // simulate lazy/skeleton -> loaded
+  setTimeout(()=>{el.querySelectorAll('.card').forEach((c,idx)=>{
+    setTimeout(()=>c.classList.add('loaded'),idx*60);
+  });},400);
+}
+fillGrid('grid-featured',6,'');
+fillGrid('grid-new',6,'new');
+fillGrid('grid-hot',6,'hot');
+fillGrid('grid-ai',6,'');
+
+// ---------- Genres ----------
+const genreList=[
+  ['Fantasy','⚔'],['Hành động','💥'],['Phiêu lưu','🧭'],['Kinh dị','👻'],['Trinh thám','🔍'],
+  ['Romance','💗'],['Comedy','😂'],['Drama','🎭'],['Học đường','🎒'],['Dị giới','🌌'],
+  ['Hệ thống','⚙️'],['Võ hiệp','🗡'],['Tiên hiệp','☁️'],['Đam mỹ','💫'],['Bách hợp','🌸'],
+  ['Khoa học viễn tưởng','🚀'],['Apocalypse','☢️'],['Xuyên không','🌀'],['Trọng sinh','🔄'],
+  ['Ngôn tình','💌'],['Light Novel','📘'],['Original','✒️']
+];
+document.getElementById('genre-grid').innerHTML=genreList.map(g=>
+  `<div class="genre-card"><div class="genre-icon" style="font-size:20px;">${g[1]}</div><span class="label">${g[0]}</span></div>`
+).join('');
+
+// ---------- Ranking ----------
+function fillRank(){
+  const el=document.getElementById('rank-list');
+  let html='';
+  for(let i=0;i<8;i++){
+    const up=Math.random()>0.35;
+    html+=`<div class="rank-item">
+      <div class="rank-num">${i+1}</div>
+      <div class="rank-cover" style="background:${covers[i%covers.length]};color:#fff;">${titles[i%titles.length].split(' ').slice(0,2).join(' ')}</div>
+      <div class="rank-info">
+        <div class="name">${titles[i%titles.length]}</div>
+        <div class="sub">${rand(authors)} · ${fmt(Math.floor(Math.random()*900+50)*1000)} lượt đọc</div>
+      </div>
+      <div class="rank-trend ${up?'up':'down'}">${up?'▲':'▼'} ${Math.floor(Math.random()*20+1)}%</div>
+    </div>`;
+  }
+  el.innerHTML=html;
+}
+fillRank();
+document.querySelectorAll('#rank-tabs .tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('#rank-tabs .tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    fillRank();
+  });
+});
+
+// ---------- Hero slideshow ----------
+let heroI=0;
+const slides=document.querySelectorAll('.hero-slide');
+const dots=document.querySelectorAll('.hero-dots button');
+function showSlide(i){
+  slides.forEach(s=>s.classList.remove('active'));
+  dots.forEach(d=>d.classList.remove('active'));
+  slides[i].classList.add('active');
+  dots[i].classList.add('active');
+  heroI=i;
+}
+dots.forEach(d=>d.addEventListener('click',()=>showSlide(+d.dataset.i)));
+setInterval(()=>{showSlide((heroI+1)%slides.length);},5500);
+
+// ---------- Reveal on scroll ----------
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
